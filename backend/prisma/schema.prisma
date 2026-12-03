@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  name          String
+  googleId      String        @unique
+  age           Int?
+  gender        String?
+  heightCm      Float?
+  weightKg      Float?
+  activityLevel String?
+  goal          String? // 'bulk' | 'cut' | 'maintain'
+  isOnboarded   Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  targets       DailyTarget[]
+  logs          FoodLog[]
+}
+
+model DailyTarget {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetCalories Int
+  targetProteinG Int
+  targetCarbsG   Int
+  targetFatsG    Int
+  effectiveDate  DateTime @default(now())
+
+  @@index([userId, effectiveDate])
+}
+
+model FoodLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logDate   DateTime
+  rawInput  String
+  foodName  String
+  calories  Float
+  proteinG  Float
+  carbsG    Float
+  fatsG     Float
+  createdAt DateTime @default(now())
+
+  @@index([logDate])
+  @@index([userId, logDate])
+}
